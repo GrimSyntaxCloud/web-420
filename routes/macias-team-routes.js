@@ -29,23 +29,11 @@ let Teams = require('../models/macias-team');
 */
 router.get('/teams', async (req, res) => {
     try {
-        Teams.find({}, function (err, teams) {
-            if (err) {
-                console.log(err);
-                res.status(501).send({
-                    'message': `MongoDB Exception: ${err}`
-                });
-            } else {
-                console.log(teams);
-                res.json(teams);
-            };
-        });
+        res.json(await Teams.find({}));
     } catch (error) {
-        console.log(error);
-        res.status(500).send({
-            'message': `Server Exception: ${error.message}`
-        });
-    };
+        const invalid = ['CastError', 'ValidationError'].includes(error.name);
+        res.status(invalid ? 400 : 500).json({ message: invalid ? 'Invalid request' : 'Server exception' });
+    }
 });
 
 
@@ -92,33 +80,15 @@ router.get('/teams', async (req, res) => {
 */
 router.post('/teams/:id/players', async (req, res) => {
     try {
-        Teams.findOne({ _id: req.params.id }, async (err, team) => {
-            if (err) {
-                console.log(err);
-                res.status(501).send({
-                    'message': `MongoDB Exception: ${err}`
-                });
-            } else {
-               
-                let newPlayer = {
-                    firstName: req.body.firstName,
-                    lastName: req.body.lastName,
-                    salary: req.body.salary
-                };
-
-                team.players.push(newPlayer);
-                team.save();
-                console.log(team);
-                res.json(team.players);
-                
-            }
-        });
+        const team = await Teams.findById(req.params.id);
+        if (!team) return res.status(404).json({ message: 'Team not found' });
+        team.players.push({ firstName: req.body.firstName, lastName: req.body.lastName, salary: req.body.salary });
+        await team.save();
+        res.json(team.players);
     } catch (error) {
-        console.log(error);
-        res.status(500).send({
-            'message': `Server Exception: ${error.message}`
-        });
-    };
+        const invalid = ['CastError', 'ValidationError'].includes(error.name);
+        res.status(invalid ? 400 : 500).json({ message: invalid ? 'Invalid request' : 'Server exception' });
+    }
 });
 
 /**
@@ -146,23 +116,13 @@ router.post('/teams/:id/players', async (req, res) => {
 */
 router.get('/teams/:id/players', async (req, res) => {
     try {
-        Teams.findOne({ _id: req.params.id }, function (err, team) {
-            if (err) {
-                console.log(err);
-                res.status(501).send({
-                    'message': `MongoDB Exception: ${err}`
-                });
-            } else {
-                console.log(team.players);
-                res.json(team.players);
-            }
-        });
+        const team = await Teams.findById(req.params.id);
+        if (!team) return res.status(404).json({ message: 'Team not found' });
+        res.json(team.players);
     } catch (error) {
-        console.log(error);
-        res.status(500).send({
-            'message': `Server Exception: ${error.message}`
-        });
-    };
+        const invalid = ['CastError', 'ValidationError'].includes(error.name);
+        res.status(invalid ? 400 : 500).json({ message: invalid ? 'Invalid request' : 'Server exception' });
+    }
 });
 
 
@@ -194,27 +154,13 @@ router.get('/teams/:id/players', async (req, res) => {
 
 router.delete('/teams/:id', async (req, res) => {
     try {
-        const teamId = req.params.id;
-
-        Teams.findByIdAndDelete({ _id: teamId }, function (err, composer) {
-            if (err) {
-                console.log(err);
-                res.status(501).send({
-                    'message': `MongoDB Exception: ${err}`
-                });
-            } else {
-                console.log(composer);
-                res.status(200).send({
-                    'message': `Team ${req.params.id} has been removed`
-                });
-            }
-        });
+        const team = await Teams.findByIdAndDelete(req.params.id);
+        if (!team) return res.status(404).json({ message: 'Team not found' });
+        res.json({ message: 'Team removed' });
     } catch (error) {
-        console.log(error);
-        res.status(500).send({
-            'message': `Server Exception: ${error.message}`
-        });
-    };
+        const invalid = ['CastError', 'ValidationError'].includes(error.name);
+        res.status(invalid ? 400 : 500).json({ message: invalid ? 'Invalid request' : 'Server exception' });
+    }
 });
 
 

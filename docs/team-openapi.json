@@ -1,0 +1,145 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "WEB 420 RESTful APIs",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/teams": {
+      "get": {
+        "summary": "returns a list of all teams",
+        "description": "API for returning a list of teams from the configured local MongoDB database",
+        "operationId": "findAllTeams",
+        "responses": {
+          "200": {
+            "description": "Array of team documents"
+          },
+          "500": {
+            "description": "Server Exception"
+          }
+        }
+      }
+    },
+    "/api/teams/{id}/players": {
+      "post": {
+        "summary": "add a player to a team",
+        "operationId": "assignPlayerToTeam",
+        "parameters": [
+          {
+            "name": "id",
+            "description": "the id of the team",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "requestBody": {
+          "description": "player information",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "firstName",
+                  "lastName",
+                  "salary"
+                ],
+                "properties": {
+                  "firstName": {
+                    "type": "string"
+                  },
+                  "lastName": {
+                    "type": "string"
+                  },
+                  "salary": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "player document"
+          },
+          "500": {
+            "description": "Server Exception"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "404": {
+            "description": "Team not found"
+          }
+        },
+        "description": "Api for adding a player to a team by using the team id"
+      },
+      "get": {
+        "summary": "returns an array of all players in a team",
+        "description": "API for returning all players in a team",
+        "operationId": "findAllPlayersByTeamId",
+        "parameters": [
+          {
+            "name": "id",
+            "description": "The teamId requested by the user",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "array of player documents"
+          },
+          "500": {
+            "description": "Server Exception"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "404": {
+            "description": "Team not found"
+          }
+        }
+      }
+    },
+    "/api/teams/{id}": {
+      "delete": {
+        "summary": "removes a team from mongoDB",
+        "description": "API for deleting a single team document from MongoDB",
+        "operationId": "deleteTeamByID",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "id of the document to remove",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Team document"
+          },
+          "500": {
+            "description": "Server Exception"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "404": {
+            "description": "Team not found"
+          }
+        }
+      }
+    }
+  },
+  "components": {},
+  "tags": []
+}
