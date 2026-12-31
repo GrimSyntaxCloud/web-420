@@ -1,28 +1,26 @@
 {
-    "name": "web-420",
-    "author": "Andres Macias",
-    "private": true,
-    "version": "1.0.0",
-    "main": "app.js",
-    "scripts": {
-        "start": "nodemon app.js",
-        "production": "forever app.js"
-    },
-    "dependencies": {
-        "bcryptjs": "^2.4.3",
-        "bluebird": "^3.7.2",
-        "body-parser": "^1.20.0",
-        "express": "^4.17.1",
-        "forever": "^4.0.3",
-        "mongoose": "^5.12.3",
-        "swagger-jsdoc": "^6.1.0",
-        "swagger-ui-express": "^4.1.6"
-    },
-    "devDependencies": {
-        "nodemon": "^2.0.7"
-    },
-    "engines": {
-        "node": "16.16.0",
-        "npm": "8.11.0"
-    }
+  "name": "web-420",
+  "author": "Andres Macias",
+  "private": true,
+  "version": "1.0.0",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "production": "node app.js",
+    "dev": "node --watch app.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "bcryptjs": "3.0.3",
+    "express": "5.3.0",
+    "mongoose": "9.14.2",
+    "swagger-ui-express": "5.0.1"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "12.1.0"
+  },
+  "engines": {
+    "node": ">=22.12.0 <23",
+    "npm": ">=10"
+  }
 }

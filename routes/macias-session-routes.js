@@ -48,53 +48,16 @@ let saltRounds = 10;
 */
 router.post('/signup', async (req, res) => {
     try {
-        let hashedPassword = bcrypt.hashSync("user1password", saltRounds);
-        let newRegisteredUser = {
-            userName: "user1",
-            password: hashedPassword,
-            emailAddress: "test@gmail.com"
-        };
-
-        User.findOne({ 'userName': "user1" }, async (err, user) => {
-            if (err) {
-                res.status(500).send({
-                    message: `MongoDB Exception ${err}`
-                });
-            }
-            else if (!user) {
-                await User.create(newRegisteredUser, function (err, user) {
-                    if (err) {
-                        console.log(err);
-                        res.status(501).send({
-                            'message': `MongoDB Exception: ${err}`
-                        });
-                    } else {
-                        res.status(200).send({
-                            'message': `Composer document`
-                        });
-                        res.json(user);
-                    }
-                });
-
-            } else if (user) {
-                res.status(401).send({
-                    'message': `Username: ${user.userName} already exists`
-                });
-                res.json(user);
-            } else {
-                console.log(err);
-                res.status(501).send({
-                    'message': `MongoDB Exception: ${err}`
-                });
-            }
-        });
-
+        const { userName, password, emailAddress } = req.body;
+        if ([userName, password, emailAddress].some(v => typeof v !== 'string' || !v.trim()) ||
+            Buffer.byteLength(password) > 72) return res.status(400).json({message: 'Invalid credentials'});
+        if (await User.findOne({userName})) return res.status(401).json({message: 'Username already exists'});
+        await User.create({userName, password: await bcrypt.hash(password, saltRounds), emailAddress});
+        res.status(200).json({message: 'User registered'});
     } catch (error) {
-        console.log(error);
-        res.status(500).send({
-            'message': `Server Exception: ${error.message}`
-        });
-    };
+        const invalid = ['CastError', 'ValidationError'].includes(error.name);
+        res.status(invalid ? 400 : 500).json({ message: invalid ? 'Invalid request' : 'Server exception' });
+    }
 });
 
 /**
@@ -128,39 +91,16 @@ router.post('/signup', async (req, res) => {
 */
 router.post('/login', async (req, res) => {
     try {
-        User.findOne({ 'userName': req.body.userName }, function (err, user) {
-            if (err) {
-                res.status(501) ({
-                    message: `MongoDB Exception $(err)`
-                });
-            }
-            else if (user) {
-                let passwordIsValid = bcrypt.compareSync(req.body.password, user.password);
-
-                if (passwordIsValid) {
-                    res.status(200).send({
-                        'message': `User logged in`
-                    });
-                } else if (passwordIsValid == false) {
-                    res.status(401).send({
-                        'message': `invalid username and/or password login`
-                    });
-                }
-            }
-
-            if (!user) {
-                res.status(401).send({
-                    'message': `invalid username and/or password`
-                });
-            }
-        });
-
+        const { userName, password } = req.body;
+        if (typeof userName !== 'string' || typeof password !== 'string' ||
+            Buffer.byteLength(password) > 72) return res.status(400).json({message: 'Invalid credentials'});
+        const user = await User.findOne({userName});
+        if (!user || !(await bcrypt.compare(password, user.password))) return res.status(401).json({message: 'Invalid username and/or password'});
+        res.json({message: 'User logged in'});
     } catch (error) {
-        console.log(error);
-        res.status(500).send({
-            'message': `Server Exception: ${error.message}`
-        });
-    };
+        const invalid = ['CastError', 'ValidationError'].includes(error.name);
+        res.status(invalid ? 400 : 500).json({ message: invalid ? 'Invalid request' : 'Server exception' });
+    }
 });
 
 module.exports = router;

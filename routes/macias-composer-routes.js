@@ -29,23 +29,11 @@ let Composer = require('../models/macias-composer');
 */
 router.get('/composers', async (req, res) => {
     try {
-        Composer.find({}, function (err, composers) {
-            if (err) {
-                console.log(err);
-                res.status(501).send({
-                    'message': `MongoDB Exception: ${err}`
-                });
-            } else {
-                console.log(composers);
-                res.json(composers);
-            };
-        });
+        res.json(await Composer.find({}));
     } catch (error) {
-        console.log(error);
-        res.status(500).send({
-            'message': `Server Exception: ${error.message}`
-        });
-    };
+        const invalid = ['CastError', 'ValidationError'].includes(error.name);
+        res.status(invalid ? 400 : 500).json({ message: invalid ? 'Invalid request' : 'Server exception' });
+    }
 });
 
 
@@ -73,26 +61,13 @@ router.get('/composers', async (req, res) => {
 */
 router.get('/composers/:id', async (req, res) => {
     try {
-        Composer.findOne({ '_id': req.params.id }, function (err, composer) {
-            if (err) {
-                console.log(err);
-                res.status(501).send({
-                    'message': `MongoDB Exception: ${err}`
-                });
-            } else {
-                console.log(composer);
-                res.status(200).send({
-                    'message': `Composer document`
-                });
-                res.json(composer);
-            }
-        });
+        const composer = await Composer.findById(req.params.id);
+        if (!composer) return res.status(404).json({ message: 'Composer not found' });
+        res.json(composer);
     } catch (error) {
-        console.log(error);
-        res.status(500).send({
-            'message': `Server Exception: ${error.message}`
-        });
-    };
+        const invalid = ['CastError', 'ValidationError'].includes(error.name);
+        res.status(invalid ? 400 : 500).json({ message: invalid ? 'Invalid request' : 'Server exception' });
+    }
 });
 
 /**
@@ -124,28 +99,11 @@ router.get('/composers/:id', async (req, res) => {
 */
 router.post('/composers', async (req, res) => {
     try {
-        let newComposer = {
-            firstName: req.body.firstName,
-            lastName: req.body.lastName
-        };
-
-        await Composer.create(newComposer, function (err, composer) {
-            if (err) {
-                console.log(err);
-                res.status(501).send({
-                    'message': `MongoDB Exception: ${err}`
-                });
-            } else {
-                console.log(composer);
-                res.json(composer);
-            }
-        });
+        res.json(await Composer.create({firstName: req.body.firstName, lastName: req.body.lastName}));
     } catch (error) {
-        console.log(error);
-        res.status(500).send({
-            'message': `Server Exception: ${error.message}`
-        });
-    };
+        const invalid = ['CastError', 'ValidationError'].includes(error.name);
+        res.status(invalid ? 400 : 500).json({ message: invalid ? 'Invalid request' : 'Server exception' });
+    }
 });
 
 /**
@@ -186,44 +144,14 @@ router.post('/composers', async (req, res) => {
 */
 router.put('/composers/:id', async (req, res) => {
     try {
-        const composerId = req.params.id;
-        Composer.findOne({ '_id': composerId }, function (err, composer) {
-            if (err) {
-                console.log(err);
-                res.status(501).send({
-                    'message': `MongoDB Exception: ${err}`
-                });
-            } else {
-                if (composer) {
-                    composer.set({
-                        firstName: req.body.firstName,
-                        lastName: req.body.lastName
-                    });
-
-                    composer.save(function (err, updatedComposer) {
-                        if (err) {
-                            console.log(err);
-                            res.json(updatedComposer);
-                        } else {
-                            console.log(updatedComposer);
-                            res.json(updatedComposer);
-                        }
-                    });
-                }
-
-                if (!composer) {
-                    res.status(401).send({
-                        'message': `Invalid composerId`
-                    });
-                }
-            }
-        });
+        const composer = await Composer.findById(req.params.id);
+        if (!composer) return res.status(401).json({ message: 'Invalid composerId' });
+        composer.set({firstName: req.body.firstName, lastName: req.body.lastName});
+        res.json(await composer.save());
     } catch (error) {
-        console.log(error);
-        res.status(500).send({
-            'message': `Server Exception: ${error.message}`
-        });
-    };
+        const invalid = ['CastError', 'ValidationError'].includes(error.name);
+        res.status(invalid ? 400 : 500).json({ message: invalid ? 'Invalid request' : 'Server exception' });
+    }
 });
 
 /**
@@ -251,27 +179,13 @@ router.put('/composers/:id', async (req, res) => {
 
 router.delete('/composers/:id', async (req, res) => {
     try {
-        const composerId = req.params.id;
-
-        Composer.findByIdAndDelete({ '_id': composerId }, function (err, composer) {
-            if (err) {
-                console.log(err);
-                res.status(501).send({
-                    'message': `MongoDB Exception: ${err}`
-                });
-            } else {
-                console.log(composer);
-                res.status(200).send({
-                    'message': `Composer ${req.params.id} has been removed`
-                });
-            }
-        });
+        const composer = await Composer.findByIdAndDelete(req.params.id);
+        if (!composer) return res.status(404).json({ message: 'Composer not found' });
+        res.json({message: 'Composer removed'});
     } catch (error) {
-        console.log(error);
-        res.status(500).send({
-            'message': `Server Exception: ${error.message}`
-        });
-    };
+        const invalid = ['CastError', 'ValidationError'].includes(error.name);
+        res.status(invalid ? 400 : 500).json({ message: invalid ? 'Invalid request' : 'Server exception' });
+    }
 });
 
 

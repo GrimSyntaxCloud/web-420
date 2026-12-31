@@ -28,23 +28,11 @@ let Person = require('../models/macias-person');
 */
 router.get('/persons', async (req, res) => {
     try {
-        Person.find({}, function (err, persons) {
-            if (err) {
-                console.log(err);
-                res.status(501).send({
-                    'message': `MongoDB Exception: ${err}`
-                });
-            } else {
-                console.log(persons);
-                res.json(persons);
-            };
-        });
+        res.json(await Person.find({}));
     } catch (error) {
-        console.log(error);
-        res.status(500).send({
-            'message': `Server Exception: ${error.message}`
-        });
-    };
+        const invalid = ['CastError', 'ValidationError'].includes(error.name);
+        res.status(invalid ? 400 : 500).json({ message: invalid ? 'Invalid request' : 'Server exception' });
+    }
 });
 
 
@@ -99,31 +87,14 @@ router.get('/persons', async (req, res) => {
 */
 router.post('/persons', async (req, res) => {
     try {
-        let newPerson = {
-            firstName: "Tom",
-            lastName: "Sampson",
-            roles: [{"text":"guest"}],
-            dependents: [{"firstName": "Susan", "lastName": "BubbleGum"}],
-            birthDate: new Date()
-        };
-
-        await Person.create(newPerson, function (err, person) {
-            if (err) {
-                console.log(err);
-                res.status(501).send({
-                    'message': `MongoDB Exception: ${err}`
-                });
-            } else {
-                console.log(person)
-                res.json(person);
-            }
-        });
+        res.json(await Person.create({
+            firstName: 'Tom', lastName: 'Sampson', roles: [{text: 'guest'}],
+            dependents: [{firstName: 'Susan', lastName: 'BubbleGum'}], birthDate: new Date()
+        }));
     } catch (error) {
-        console.log(error);
-        res.status(500).send({
-            'message': `Server Exception: ${error.message}`
-        });
-    };
+        const invalid = ['CastError', 'ValidationError'].includes(error.name);
+        res.status(invalid ? 400 : 500).json({ message: invalid ? 'Invalid request' : 'Server exception' });
+    }
 });
 
 module.exports = router;

@@ -45,29 +45,11 @@ let Customer = require('../models/macias-customer');
 */
 router.post('/customers', async (req, res) => {
     try {
-        let newCustomer = {
-            firstName: "Brady",
-            lastName: "Williams",
-            userName: "Bwilliams",
-        };
-
-        await Customer.create(newCustomer, function (err, customer) {
-            if (err) {
-                console.log(err);
-                res.status(501).send({
-                    'message': `MongoDB Exception: ${err}`
-                });
-            } else {
-                console.log(customer)
-                res.json(customer);
-            }
-        });
+        res.json(await Customer.create({firstName: 'Brady', lastName: 'Williams', userName: 'Bwilliams'}));
     } catch (error) {
-        console.log(error);
-        res.status(500).send({
-            'message': `Server Exception: ${error.message}`
-        });
-    };
+        const invalid = ['CastError', 'ValidationError'].includes(error.name);
+        res.status(invalid ? 400 : 500).json({ message: invalid ? 'Invalid request' : 'Server exception' });
+    }
 });
 
 /**
@@ -122,41 +104,21 @@ router.post('/customers', async (req, res) => {
 *           '501':
 *               description: MongoDB Exception
 */
-router.post('/customers/:username/invoices', function (req, res) {
+router.post('/customers/:username/invoices', async (req, res) => {
     try {
-        Customer.findOne({ userName: "Tsmith" }, async (err, customer) => {
-            if (err) {
-                console.log(err);
-                res.status(501).send({
-                    'message': `MongoDB Exception: ${err}`
-                });
-            } else {
-                console.log(customer);
-                res.json(customer.invoices);
-                let newInvoice = {
-                    subtotal: req.body.subtotal,
-                    tax: req.body.tax,
-                    dateCreated: req.body.dateCreated,
-                    dateShipped: req.body.dateShipped,
-                    lineItems: [
-                        {
-                            name: req.body.name,
-                            price: req.body.price,
-                            quantity: req.body.quantity
-                        }
-                    ]
-                };
-                customer.invoices.push(newInvoice);
-                customer.save();
-            };
+        const customer = await Customer.findOne({userName: req.params.username});
+        if (!customer) return res.status(404).json({message: 'Customer not found'});
+        customer.invoices.push({
+            subtotal: req.body.subtotal, tax: req.body.tax, dateCreated: req.body.dateCreated,
+            dateShipped: req.body.dateShipped,
+            lineItems: [{name: req.body.name, price: req.body.price, quantity: req.body.quantity}]
         });
-
+        await customer.save();
+        res.json(customer.invoices);
     } catch (error) {
-        console.log(error);
-        res.status(500).send({
-            'message': `Server Exception: ${error.message}`
-        });
-    };
+        const invalid = ['CastError', 'ValidationError'].includes(error.name);
+        res.status(invalid ? 400 : 500).json({ message: invalid ? 'Invalid request' : 'Server exception' });
+    }
 });
 
 /**
@@ -182,23 +144,13 @@ router.post('/customers/:username/invoices', function (req, res) {
 */
 router.get('/customers/:username/invoices', async (req, res) => {
     try {
-        Customer.findOne({ userName: "Tsmith" }, function (err, customer) {
-            if (err) {
-                console.log(err);
-                res.status(501).send({
-                    'message': `MongoDB Exception: ${err}`
-                });
-            } else {
-                console.log(customer.invoices);
-                res.json(customer.invoices);
-            };
-        });
+        const customer = await Customer.findOne({userName: req.params.username});
+        if (!customer) return res.status(404).json({message: 'Customer not found'});
+        res.json(customer.invoices);
     } catch (error) {
-        console.log(error);
-        res.status(500).send({
-            'message': `Server Exception: ${error.message}`
-        });
-    };
+        const invalid = ['CastError', 'ValidationError'].includes(error.name);
+        res.status(invalid ? 400 : 500).json({ message: invalid ? 'Invalid request' : 'Server exception' });
+    }
 });
 
 module.exports = router;
